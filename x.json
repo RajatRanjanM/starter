@@ -9,8 +9,8 @@
             "args": ["--with", "mcp<2", "mcp-server-sqlite", "--db-path", "./test.db"]
         },
         "filesystem": {
-            "command": "npx",
-            "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
+            "command": "uv",
+            "args": ["run", "filesystem_server.py"]
         }
     }
 }
