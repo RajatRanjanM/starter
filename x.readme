@@ -1,0 +1,38 @@
+# LLM Inference Pricing Analyst (Multi-Server MCP Agent)
+
+An MCP-based agentic chatbot that scrapes LLM inference provider pricing pages using Firecrawl, automatically extracts and persists structured pricing plans into SQLite, and answers follow-up cost comparison queries directly from stored database records without re-scraping.
+
+## Architecture (3 MCP Servers)
+
+Configured in `server_config.json`, `starter_client.py` connects to and orchestrates three MCP servers simultaneously:
+
+1. **`llm_inference` (`starter_server.py`)** — Custom FastMCP server powered by the Firecrawl API:
+   - `scrape_websites`: Scrapes target provider URLs in Markdown and HTML formats, storing content and metadata under `scraped_content/`.
+   - `extract_scraped_info`: Retrieves saved metadata and clean Markdown content for a scraped provider, URL, or domain.
+2. **`sqlite` (`mcp-server-sqlite`)** — Local SQLite MCP server backed by `./test.db`:
+   - Stores automatically extracted records in the `pricing_plans` table (`write_query`) and serves follow-up comparison queries (`read_query`).
+3. **`filesystem` (`filesystem_server.py`)** — Python FastMCP filesystem server scoped to the workspace directory:
+   - Exposes `list_directory`, `read_file`, and `write_file` (implemented in Python via `uv` to run natively without requiring Node.js/`npx`).
+
+## Target Providers
+
+- **Cloudrift:** `https://www.cloudrift.ai/inference`
+- **DeepInfra:** `https://deepinfra.com/pricing`
+- **Fireworks:** `https://fireworks.ai/pricing#serverless-pricing`
+- **Groq:** `https://groq.com/pricing`
+
+## Project Structure
+
+- `starter_client.py` — MCP client, active Claude model resolver, `DataExtractor`, and interactive `ChatSession`
+- `starter_server.py` — Firecrawl web-scraping MCP server (`llm_inference`)
+- `filesystem_server.py` — Workspace-scoped filesystem MCP server (`filesystem`)
+- `server_config.json` — MCP server launch configuration for all three servers
+- `pyproject.toml` / `uv.lock` — Python dependency specification
+- `evidence.pdf` — Single-session execution logs and verification screenshots
+
+## Setup
+
+1. Create and sync the virtual environment with `uv`:
+   ```bash
+   uv venv
+   uv sync
